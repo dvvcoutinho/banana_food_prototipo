@@ -1,9 +1,7 @@
 package com.bananafood.demo.controller;
 
 import com.bananafood.demo.model.Produto;
-import com.bananafood.demo.model.Usuario;
 import com.bananafood.demo.service.ProdutoService;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,13 +34,8 @@ public class ProdutoController {
     }
 
     @GetMapping("/produtos/novo")
-    public String novoFormulario(Model model, HttpSession session) {
-        Produto novoProduto = new Produto();
-        Object sessUser = session.getAttribute(GlobalAuthAdvice.SESSION_USUARIO);
-        if (sessUser instanceof Usuario usuarioLogado) {
-            novoProduto.setUsuario(usuarioLogado);
-        }
-        model.addAttribute("produto", novoProduto);
+    public String novoFormulario(Model model) {
+        model.addAttribute("produto", new Produto());
         model.addAttribute("isEdicao", false);
         model.addAttribute("tags", produtoService.listarTags());
         model.addAttribute("usuarios", produtoService.listarUsuarios());

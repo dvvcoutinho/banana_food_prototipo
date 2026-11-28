@@ -392,7 +392,7 @@ function ativarModoConvidadoNoNavegador() {
     const linksConta = document.querySelectorAll('a[href="/login-cadastro"]');
     linksConta.forEach(link => {
         if (link.closest('.menu-lista')) {
-            link.innerHTML = '<span>👋 Convidado (Entrar)</span>';
+            link.innerHTML = '<span>👋 Convidado (Entrar / Cadastrar)</span>';
         }
     });
 

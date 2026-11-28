@@ -31,7 +31,6 @@
         <ul class="menu-lista">
           <li><a th:href="@{/}" href="/">🏠 Início</a></li>
           <li><a th:href="@{/menu}" href="/menu" class="ativo">📜 Cardápio de Caldas</a></li>
-          <li><a th:href="@{/produtos/novo}" href="/produtos/novo">➕ Nova Sobremesa</a></li>
           <li>
             <a th:href="@{/carrinho}" href="/carrinho" class="botao-carrinho-header">
               🛒 Pedido <span class="contador-carrinho" aria-label="Itens no carrinho">0</span>
@@ -40,8 +39,8 @@
           <li>
             <a th:href="@{/login-cadastro}" href="/login-cadastro">
               <span th:if="${usuarioLogado != null}" th:text="'👤 Olá, ' + ${usuarioLogado.nome}">👤 Minha Conta</span>
-              <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar)</span>
-              <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Conta / Acesso</span>
+              <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar / Cadastrar)</span>
+              <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Entrar / Criar Conta</span>
             </a>
           </li>
           <li th:if="${usuarioLogado != null}">
@@ -90,9 +89,9 @@
       <p style="text-align: center; margin-top: 10px; color: var(--color-text-muted);">
         Total de sobremesas disponíveis: <strong th:text="${totalProdutos}">8</strong> itens artesanais
       </p>
-      <div style="text-align: center; margin-top: 15px;">
-        <a th:href="@{/produtos/novo}" href="/produtos/novo" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
-          <span>➕</span> Cadastrar Nova Sobremesa no Sistema
+      <div th:if="${usuarioLogado == null}" style="text-align: center; margin-top: 15px;">
+        <a th:href="@{/login-cadastro(aba='cadastro')}" href="/login-cadastro?aba=cadastro" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
+          <span>👤</span> Crie sua Conta ou Faça Login para Aproveitar Benefícios Exclusivos
         </a>
       </div>
     </header>
@@ -216,9 +215,8 @@
           <ul class="footer-links">
             <li><a th:href="@{/}" href="/">➔ Página Inicial</a></li>
             <li><a th:href="@{/menu}" href="/menu">➔ Cardápio Completo</a></li>
-            <li><a th:href="@{/produtos/novo}" href="/produtos/novo">➔ Nova Sobremesa</a></li>
             <li><a th:href="@{/carrinho}" href="/carrinho">➔ Carrinho de Compras</a></li>
-            <li><a th:href="@{/login-cadastro}" href="/login-cadastro">➔ Acessar Conta</a></li>
+            <li><a th:href="@{/login-cadastro}" href="/login-cadastro">➔ Entrar ou Criar Conta</a></li>
           </ul>
         </nav>
 
