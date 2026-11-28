@@ -16,10 +16,10 @@
     <header class="site-header">
         <div class="header-conteudo">
             <a th:href="@{/}" href="/" class="site-logo" aria-label="Página Inicial">
-                <span class="logo-icone" role="img" aria-label="Ícone">🍌</span>
+                <span class="logo-icone" role="img" aria-label="Ícone">🍰</span>
                 <div class="logo-texto">
                     <strong class="logo-titulo">Banana Food</strong>
-                    <span class="logo-subtitulo">Doçura & Caldas Nobres</span>
+                    <span class="logo-subtitulo">Confeitaria & Caldas Nobres</span>
                 </div>
             </a>
 
@@ -37,7 +37,16 @@
                             🛒 Pedido <span class="contador-carrinho" aria-label="Itens no carrinho">0</span>
                         </a>
                     </li>
-                    <li><a th:href="@{/login-cadastro}" href="/login-cadastro" class="ativo">👤 Conta / Acesso</a></li>
+                    <li>
+                        <a th:href="@{/login-cadastro}" href="/login-cadastro" class="ativo">
+                            <span th:if="${usuarioLogado != null}" th:text="'👤 Olá, ' + ${usuarioLogado.nome}">👤 Minha Conta</span>
+                            <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar)</span>
+                            <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Conta / Acesso</span>
+                        </a>
+                    </li>
+                    <li th:if="${usuarioLogado != null}">
+                        <a th:href="@{/logout}" href="/logout" title="Sair da conta" style="color: #ffe0b2;">🚪 Sair</a>
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -93,122 +102,177 @@
 
                 <div class="auth-corpo">
 
-                    <nav class="auth-tabs-nav" aria-label="Alternar entre Entrar e Cadastrar">
-                        <button type="button" class="auth-tab-btn" id="tab-btn-login"
-                            th:classappend="${#fields.hasErrors('${usuario.*}')} ? '' : 'ativo'"
-                            onclick="alternarAbasAuth('login')">
-                            Entrar
-                        </button>
-                        <button type="button" class="auth-tab-btn" id="tab-btn-cadastro"
-                            th:classappend="${#fields.hasErrors('${usuario.*}')} ? 'ativo' : ''"
-                            onclick="alternarAbasAuth('cadastro')">
-                            Criar Conta
-                        </button>
-                    </nav>
-
-                    <form class="auth-form" id="form-login" th:classappend="${#fields.hasErrors('${usuario.*}')} ? '' : 'ativo'" novalidate>
-                        <fieldset class="form-grupo">
-                            <label for="login-email" class="form-label">
-                                <span>📧</span> E-mail de Acesso:
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">✉️</span>
-                                <input type="email" id="login-email" class="form-input" placeholder="seuemail@exemplo.com"
-                                    required>
+                    <div th:if="${usuarioLogado != null}" class="perfil-logado-box">
+                        <div class="perfil-logado-cabecalho">
+                            <span class="perfil-avatar" aria-hidden="true">👤</span>
+                            <div>
+                                <h3 class="perfil-nome" th:text="'Olá, ' + ${usuarioLogado.nome} + '!'">Olá, Cliente!</h3>
+                                <p class="perfil-email" th:text="${usuarioLogado.email}">cliente@exemplo.com</p>
+                                <span class="badge-sessao-ativa">🔒 Sessão ativa e salva no navegador</span>
                             </div>
-                        </fieldset>
+                        </div>
 
-                        <fieldset class="form-grupo">
-                            <label for="login-senha" class="form-label">
-                                <span>🔑</span> Senha de Acesso:
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">🔒</span>
-                                <input type="password" id="login-senha" class="form-input" placeholder="••••••••"
-                                    required>
-                            </div>
-                        </fieldset>
-
-                        <div class="form-opcoes-extras">
-                            <label class="lembrar-label">
-                                <input type="checkbox" id="lembrar-login" checked>
-                                Lembrar neste navegador
-                            </label>
-                            <a href="#" class="link-esqueci-senha"
-                                onclick="mostrarToast('Link de recuperação enviado para o seu e-mail!', 'sucesso', '📧'); return false;">
-                                Esqueceu a senha?
+                        <div class="perfil-logado-acoes">
+                            <a th:href="@{/menu}" href="/menu" class="btn btn-primary btn-lg" style="width: 100%; text-align: center;">
+                                📜 Ir para o Cardápio de Caldas ➔
                             </a>
+                            <a th:href="@{/produtos/novo}" href="/produtos/novo" class="btn btn-secondary btn-lg" style="width: 100%; text-align: center;">
+                                ➕ Cadastrar Nova Sobremesa
+                            </a>
+                            <form th:action="@{/logout}" method="post" style="width: 100%; margin-top: 8px;" onsubmit="limparCacheAuthNavegador()">
+                                <button type="submit" class="btn btn-logout-conta" style="width: 100%;">
+                                    🚪 Sair da Conta (Encerrar Sessão)
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <th:block th:if="${usuarioLogado == null}">
+                        <div class="aviso-convidado-topo">
+                            <span>💡</span>
+                            <div>
+                                <strong>Entre na sua conta ou navegue livremente:</strong>
+                                <p>Faça login para manter sua sessão salva nos cookies do navegador, ou continue como convidado sem precisar de cadastro.</p>
+                            </div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
-                            Entrar no Banana Food ➔
-                        </button>
-                    </form>
+                        <nav class="auth-tabs-nav" aria-label="Alternar entre Entrar e Cadastrar">
+                            <button type="button" class="auth-tab-btn" id="tab-btn-login"
+                                th:classappend="${#fields.hasErrors('${usuario.*}')} ? '' : 'ativo'"
+                                onclick="alternarAbasAuth('login')">
+                                Entrar
+                            </button>
+                            <button type="button" class="auth-tab-btn" id="tab-btn-cadastro"
+                                th:classappend="${#fields.hasErrors('${usuario.*}')} ? 'ativo' : ''"
+                                onclick="alternarAbasAuth('cadastro')">
+                                Criar Conta
+                            </button>
+                        </nav>
 
-                    <form class="auth-form" id="form-cadastro" th:classappend="${#fields.hasErrors('${usuario.*}')} ? 'ativo' : ''" th:action="@{/cadastrar-usuario}" th:object="${usuario}" method="post">
-                        <fieldset class="form-grupo">
-                            <label for="cad-nome" class="form-label">
-                                <span>👤</span> Nome Completo:
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">📛</span>
-                                <input type="text" id="cad-nome" th:field="*{nome}" class="form-input" th:errorclass="campo-erro" placeholder="Seu nome completo"
-                                    required minlength="3" maxlength="100">
+                        <form class="auth-form" id="form-login"
+                            th:classappend="${#fields.hasErrors('${usuario.*}')} ? '' : 'ativo'"
+                            th:action="@{/login}" method="post">
+                            <fieldset class="form-grupo">
+                                <label for="login-email" class="form-label">
+                                    <span>📧</span> E-mail de Acesso:
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">✉️</span>
+                                    <input type="email" id="login-email" name="email" class="form-input"
+                                        placeholder="seuemail@exemplo.com" autocomplete="email" required>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="form-grupo">
+                                <label for="login-senha" class="form-label">
+                                    <span>🔑</span> Senha de Acesso:
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">🔒</span>
+                                    <input type="password" id="login-senha" name="senha" class="form-input"
+                                        placeholder="••••••••" autocomplete="current-password" required>
+                                </div>
+                            </fieldset>
+
+                            <div class="form-opcoes-extras">
+                                <label class="lembrar-label">
+                                    <input type="checkbox" id="lembrar-login" name="lembrar" value="true" checked>
+                                    Manter conectado (salvar nos cookies/cache)
+                                </label>
+                                <a href="#" class="link-esqueci-senha"
+                                    onclick="mostrarToast('Link de recuperação enviado para o seu e-mail!', 'sucesso', '📧'); return false;">
+                                    Esqueceu a senha?
+                                </a>
                             </div>
-                            <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" class="mensagem-erro"></p>
-                        </fieldset>
 
-                        <fieldset class="form-grupo">
-                            <label for="cad-email" class="form-label">
-                                <span>📧</span> E-mail para Cadastro:
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">✉️</span>
-                                <input type="email" id="cad-email" th:field="*{email}" class="form-input" th:errorclass="campo-erro" placeholder="seuemail@exemplo.com"
-                                    required maxlength="100">
+                            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                                Entrar no Banana Food ➔
+                            </button>
+                        </form>
+
+                        <form class="auth-form" id="form-cadastro"
+                            th:classappend="${#fields.hasErrors('${usuario.*}')} ? 'ativo' : ''"
+                            th:action="@{/cadastrar-usuario}" th:object="${usuario}" method="post">
+                            <fieldset class="form-grupo">
+                                <label for="cad-nome" class="form-label">
+                                    <span>👤</span> Nome Completo:
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">📛</span>
+                                    <input type="text" id="cad-nome" th:field="*{nome}" class="form-input"
+                                        th:errorclass="campo-erro" placeholder="Seu nome completo"
+                                        autocomplete="name" required minlength="3" maxlength="100">
+                                </div>
+                                <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" class="mensagem-erro"></p>
+                            </fieldset>
+
+                            <fieldset class="form-grupo">
+                                <label for="cad-email" class="form-label">
+                                    <span>📧</span> E-mail para Cadastro:
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">✉️</span>
+                                    <input type="email" id="cad-email" th:field="*{email}" class="form-input"
+                                        th:errorclass="campo-erro" placeholder="seuemail@exemplo.com"
+                                        autocomplete="email" required maxlength="100">
+                                </div>
+                                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mensagem-erro"></p>
+                            </fieldset>
+
+                            <fieldset class="form-grupo">
+                                <label for="cad-senha" class="form-label">
+                                    <span>🔑</span> Criar Senha Segura:
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">🔒</span>
+                                    <input type="password" id="cad-senha" th:field="*{senha}" class="form-input"
+                                        th:errorclass="campo-erro" placeholder="Mínimo 6 caracteres"
+                                        autocomplete="new-password" required minlength="6" maxlength="255">
+                                </div>
+                                <p th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}" class="mensagem-erro"></p>
+                            </fieldset>
+
+                            <fieldset class="form-grupo">
+                                <label for="cad-calda-favorita" class="form-label">
+                                    <span>🍯</span> Calda Favorita (Preferência):
+                                </label>
+                                <div class="input-icone-wrapper">
+                                    <span class="icone-campo" aria-hidden="true">✨</span>
+                                    <select id="cad-calda-favorita" th:field="*{caldaFavorita}" class="form-input" style="padding-left: 42px;">
+                                        <option value="toffee">Toffee Dourado Artesanal</option>
+                                        <option value="caramelo">Caramelo Quente Espelhado</option>
+                                        <option value="frutas">Frutas Vermelhas & Morango</option>
+                                        <option value="mel">Mel Silvestre & Baunilha</option>
+                                        <option value="chocolate">Chocolate Nobre com Brilho</option>
+                                    </select>
+                                </div>
+                            </fieldset>
+
+                            <div class="form-opcoes-extras">
+                                <label class="lembrar-label">
+                                    <input type="checkbox" id="aceitar-termos" th:field="*{aceitouTermos}" checked>
+                                    Aceito os termos e desejo entrar automaticamente após cadastrar
+                                </label>
                             </div>
-                            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mensagem-erro"></p>
-                        </fieldset>
 
-                        <fieldset class="form-grupo">
-                            <label for="cad-senha" class="form-label">
-                                <span>🔑</span> Criar Senha Segura:
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">🔒</span>
-                                <input type="password" id="cad-senha" th:field="*{senha}" class="form-input" th:errorclass="campo-erro"
-                                    placeholder="Mínimo 6 caracteres" required minlength="6" maxlength="255">
-                            </div>
-                            <p th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}" class="mensagem-erro"></p>
-                        </fieldset>
+                            <button type="submit" class="btn btn-secondary btn-lg" style="width: 100%;">
+                                Criar Conta e Entrar Agora ➔
+                            </button>
+                        </form>
 
-                        <fieldset class="form-grupo">
-                            <label for="cad-calda-favorita" class="form-label">
-                                <span>🍯</span> Calda Favorita (Preferência):
-                            </label>
-                            <div class="input-icone-wrapper">
-                                <span class="icone-campo" aria-hidden="true">✨</span>
-                                <select id="cad-calda-favorita" th:field="*{caldaFavorita}" class="form-input" style="padding-left: 42px;">
-                                    <option value="toffee">Toffee Dourado Artesanal</option>
-                                    <option value="caramelo">Caramelo Quente Espelhado</option>
-                                    <option value="frutas">Frutas Vermelhas & Morango</option>
-                                    <option value="mel">Mel Silvestre & Baunilha</option>
-                                    <option value="chocolate">Chocolate Nobre com Brilho</option>
-                                </select>
-                            </div>
-                        </fieldset>
-
-                        <div class="form-opcoes-extras">
-                            <label class="lembrar-label">
-                                <input type="checkbox" id="aceitar-termos" th:field="*{aceitouTermos}" checked>
-                                Aceito os termos de uso e política de privacidade
-                            </label>
+                        <div class="divisor-convidado">
+                            <span>ou acesse sem conta</span>
                         </div>
 
-                        <button type="submit" class="btn btn-secondary btn-lg" style="width: 100%;">
-                            Concluir Cadastro no Sistema ➔
-                        </button>
-                    </form>
+                        <form th:action="@{/continuar-convidado}" method="post" class="form-convidado-box">
+                            <button type="submit" class="btn-continuar-convidado">
+                                👋 Continuar como Convidado
+                            </button>
+                            <small class="texto-ajuda-convidado">
+                                Você poderá explorar o cardápio, montar pedidos e fazer login quando preferir.
+                            </small>
+                        </form>
+                    </th:block>
 
                 </div>
             </article>
@@ -224,7 +288,7 @@
         <div class="footer-conteudo">
             <div class="footer-grid">
                 <section class="footer-coluna">
-                    <h3>🍌 Banana Food</h3>
+                    <h3>🍰 Banana Food</h3>
                     <p>
                         Acesse sua conta para fazer pedidos com mais facilidade, salvar seus itens favoritos e receber ofertas exclusivas.
                     </p>

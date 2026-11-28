@@ -17,10 +17,10 @@
   <header class="site-header">
     <div class="header-conteudo">
       <a th:href="@{/}" href="/" class="site-logo" aria-label="Página Inicial">
-        <span class="logo-icone" role="img" aria-label="Ícone">🍌</span>
+        <span class="logo-icone" role="img" aria-label="Ícone">🍰</span>
         <div class="logo-texto">
           <strong class="logo-titulo">Banana Food</strong>
-          <span class="logo-subtitulo">Doçura & Caldas Nobres</span>
+          <span class="logo-subtitulo">Confeitaria & Caldas Nobres</span>
         </div>
       </a>
 
@@ -38,7 +38,16 @@
               🛒 Pedido <span class="contador-carrinho" aria-label="Itens no carrinho">0</span>
             </a>
           </li>
-          <li><a th:href="@{/login-cadastro}" href="/login-cadastro">👤 Conta / Acesso</a></li>
+          <li>
+            <a th:href="@{/login-cadastro}" href="/login-cadastro">
+              <span th:if="${usuarioLogado != null}" th:text="'👤 Olá, ' + ${usuarioLogado.nome}">👤 Minha Conta</span>
+              <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar)</span>
+              <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Conta / Acesso</span>
+            </a>
+          </li>
+          <li th:if="${usuarioLogado != null}">
+            <a th:href="@{/logout}" href="/logout" title="Sair da conta" style="color: #ffe0b2;">🚪 Sair</a>
+          </li>
         </ul>
       </nav>
     </div>
@@ -76,7 +85,7 @@
           <svg viewBox="0 0 500 35" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,0 C100,30 200,5 300,30 C400,10 450,30 500,15 L500,0 Z"></path>
           </svg>
-          <span style="color: #fff; font-weight: 700; font-size: 0.85rem;" th:text="${isEdicao != null and isEdicao} ? '🍌 Editar Item Artesanal' : '🍌 Novo Item Artesanal'">🍌 Novo Item Artesanal</span>
+          <span style="color: #fff; font-weight: 700; font-size: 0.85rem;" th:text="${isEdicao != null and isEdicao} ? '🍰 Editar Item Artesanal' : '🍰 Novo Item Artesanal'">🍰 Novo Item Artesanal</span>
         </header>
 
         <div class="cadastro-corpo">
@@ -85,10 +94,10 @@
             <input type="hidden" th:field="*{id}" />
 
             <fieldset class="form-grupo" style="border: 1px solid rgba(0,0,0,0.08); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
-              <legend style="font-weight: 700; color: var(--color-primary-dark); padding: 0 10px; font-size: 0.95rem;">🍌 Nome & Identificação</legend>
+              <legend style="font-weight: 700; color: var(--color-primary-dark); padding: 0 10px; font-size: 0.95rem;">🍰 Nome & Identificação</legend>
 
               <label for="nome" class="form-label">
-                <span>🍌</span> Nome da Sobremesa:
+                <span>🍰</span> Nome da Sobremesa:
               </label>
               <div class="input-icone-wrapper">
                 <span class="icone-campo" aria-hidden="true">✨</span>
@@ -150,21 +159,22 @@
 
                 <div class="form-grupo">
                   <label for="emoji" class="form-label">
-                    <span>🎨</span> Ícone Visual / Emoji:
+                    <span>🎨</span> Ícone Visual / Figura:
                   </label>
                   <div class="input-icone-wrapper">
-                    <span class="icone-campo" aria-hidden="true">🍌</span>
+                    <span class="icone-campo" aria-hidden="true">🍰</span>
                     <select id="emoji" th:field="*{emoji}" class="form-input" style="padding-left: 42px;">
-                      <option value="🍌">🍌 Banana Especial</option>
-                      <option value="🎂">🎂 Bolo / Torta</option>
+                      <option value="🍰">🍰 Fatia de Torta / Bolo</option>
+                      <option value="🥧">🥧 Torta Artesanal / Banoffee</option>
+                      <option value="🎂">🎂 Bolo Confeitado</option>
                       <option value="🍨">🍨 Sorvete / Taça</option>
                       <option value="🥞">🥞 Panquecas</option>
-                      <option value="🧇">🧇 Waffle</option>
-                      <option value="🍮">🍮 Pudim</option>
-                      <option value="🥤">🥤 Smoothie</option>
+                      <option value="🧇">🧇 Waffle Belga</option>
+                      <option value="🍮">🍮 Pudim Clássico</option>
+                      <option value="🧁">🧁 Cupcake Gourmet</option>
+                      <option value="🥤">🥤 Smoothie / Milkshake</option>
                       <option value="☕">☕ Cappuccino / Café</option>
                       <option value="🍫">🍫 Chocolate Nobre</option>
-                      <option value="🍰">🍰 Fatia Doce</option>
                     </select>
                   </div>
                 </div>
@@ -240,7 +250,7 @@
     <div class="footer-conteudo">
       <div class="footer-grid">
         <section class="footer-coluna">
-          <h3>🍌 Banana Food</h3>
+          <h3>🍰 Banana Food</h3>
           <p>
             Sobremesas artesanais com caldas nobres e sabor inesquecível.
           </p>

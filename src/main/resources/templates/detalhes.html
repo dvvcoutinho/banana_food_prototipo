@@ -16,10 +16,10 @@
   <header class="site-header">
     <div class="header-conteudo">
       <a th:href="@{/}" href="/" class="site-logo" aria-label="Página Inicial">
-        <span class="logo-icone" role="img" aria-label="Ícone">🍌</span>
+        <span class="logo-icone" role="img" aria-label="Ícone">🍰</span>
         <div class="logo-texto">
           <strong class="logo-titulo">Banana Food</strong>
-          <span class="logo-subtitulo">Doçura & Caldas Nobres</span>
+          <span class="logo-subtitulo">Confeitaria & Caldas Nobres</span>
         </div>
       </a>
 
@@ -37,7 +37,16 @@
               🛒 Pedido <span class="contador-carrinho" aria-label="Itens no carrinho">0</span>
             </a>
           </li>
-          <li><a th:href="@{/login-cadastro}" href="/login-cadastro">👤 Conta / Acesso</a></li>
+          <li>
+            <a th:href="@{/login-cadastro}" href="/login-cadastro">
+              <span th:if="${usuarioLogado != null}" th:text="'👤 Olá, ' + ${usuarioLogado.nome}">👤 Minha Conta</span>
+              <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar)</span>
+              <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Conta / Acesso</span>
+            </a>
+          </li>
+          <li th:if="${usuarioLogado != null}">
+            <a th:href="@{/logout}" href="/logout" title="Sair da conta" style="color: #ffe0b2;">🚪 Sair</a>
+          </li>
         </ul>
       </nav>
     </div>
@@ -86,7 +95,7 @@
 
         <div class="detalhes-corpo">
           <figure class="detalhes-visual">
-            <span class="detalhes-emoji" role="img" th:text="${produto.emoji}">🍌</span>
+            <span class="detalhes-emoji" role="img" th:text="${produto.emoji == '🍌' ? '🍰' : produto.emoji}">🍰</span>
             <figcaption class="sr-only" th:text="${produto.nome}">Visual da sobremesa</figcaption>
           </figure>
 
@@ -105,7 +114,7 @@
             </div>
 
             <p class="detalhes-descricao" th:text="${produto.descricao}">
-              Camadas crocantes de biscoito, banana fresca selecionada, doce de leite artesanal e calda toffee escorrendo.
+              Camadas crocantes de biscoito, frutas selecionadas, doce de leite artesanal e cobertura de toffee dourado.
             </p>
 
             <div class="detalhes-atributos">
@@ -115,11 +124,11 @@
               </div>
               <div class="atributo-item">
                 <strong>🌡️ Ponto de Serviço:</strong>
-                <span>Calda aveludada e brilhante</span>
+                <span>Textura cremosa e equilibrada</span>
               </div>
               <div class="atributo-item">
-                <strong>🍌 Ingredientes Base:</strong>
-                <span>Bananas selecionadas e açúcar nobre</span>
+                <strong>🍰 Ingredientes Base:</strong>
+                <span>Ingredientes selecionados e açúcar nobre</span>
               </div>
               <div class="atributo-item">
                 <strong>👤 Cadastrado por:</strong>
@@ -174,7 +183,7 @@
     <div class="footer-conteudo">
       <div class="footer-grid">
         <section class="footer-coluna">
-          <h3>🍌 Banana Food</h3>
+          <h3>🍰 Banana Food</h3>
           <p>
             Sobremesas com caldas especiais, sabor marcante e apresentação refinada.
           </p>

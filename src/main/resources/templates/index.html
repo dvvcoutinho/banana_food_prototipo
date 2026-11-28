@@ -16,10 +16,10 @@
     <header class="site-header">
         <div class="header-conteudo">
             <a th:href="@{/}" href="/" class="site-logo" aria-label="Página Inicial do Banana Food">
-                <span class="logo-icone" role="img" aria-label="Banana Food">🍌</span>
+                <span class="logo-icone" role="img" aria-label="Banana Food">🍰</span>
                 <div class="logo-texto">
                     <strong class="logo-titulo">Banana Food</strong>
-                    <span class="logo-subtitulo">Doçura & Caldas Nobres</span>
+                    <span class="logo-subtitulo">Confeitaria & Caldas Nobres</span>
                 </div>
             </a>
 
@@ -37,7 +37,16 @@
                             🛒 Pedido <span class="contador-carrinho" aria-label="Itens no carrinho">0</span>
                         </a>
                     </li>
-                    <li><a th:href="@{/login-cadastro}" href="/login-cadastro">👤 Conta / Acesso</a></li>
+                    <li>
+                        <a th:href="@{/login-cadastro}" href="/login-cadastro">
+                            <span th:if="${usuarioLogado != null}" th:text="'👤 Olá, ' + ${usuarioLogado.nome}">👤 Minha Conta</span>
+                            <span th:if="${usuarioLogado == null and modoConvidado}">👋 Convidado (Entrar)</span>
+                            <span th:if="${usuarioLogado == null and !modoConvidado}">👤 Conta / Acesso</span>
+                        </a>
+                    </li>
+                    <li th:if="${usuarioLogado != null}">
+                        <a th:href="@{/logout}" href="/logout" title="Sair da conta" style="color: #ffe0b2;">🚪 Sair</a>
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -61,13 +70,13 @@
 
         <section class="hero-banner" aria-labelledby="titulo-hero">
             <div class="hero-conteudo">
-                <span class="hero-tag">✨ Sabor Artesanal & Caldas Nobres</span>
+                <span class="hero-tag">✨ Confeitaria Artesanal & Caldas Nobres</span>
                 <h1 class="hero-titulo" id="titulo-hero">
-                    O irresistível sabor de <span>Banana Food</span> com calda escorrendo.
+                    A autêntica confeitaria artesanal do <span>Banana Food</span> em cada receita.
                 </h1>
                 <p class="hero-descricao">
-                    Sobremesas artesanais sofisticadas, com caldas quentes de toffee dourado, caramelo e frutas nobres.
-                    Desenvolvido para encantar o paladar e os olhos.
+                    Sobremesas artesanais preparadas com ingredientes selecionados, toffee dourado, caramelo clássico e frutas frescas.
+                    Qualidade e tradição em cada detalhe.
                 </p>
                 <div class="hero-acoes">
                     <a th:href="@{/menu}" href="/menu" class="btn btn-primary btn-lg">Explorar Cardápio ➔</a>
@@ -77,16 +86,16 @@
 
             <figure class="hero-visual">
                 <div class="hero-disco-calda">
-                    <span class="emoji-principal" role="img" aria-label="Banana com Calda">🍌</span>
+                    <span class="emoji-principal" role="img" aria-label="Sobremesa Artesanal">🍰</span>
                 </div>
-                <figcaption class="sr-only">Sobremesa especial de banana com calda de caramelo escorrendo</figcaption>
+                <figcaption class="sr-only">Sobremesa artesanal da confeitaria Banana Food</figcaption>
             </figure>
         </section>
 
         <section class="secao-destaques" aria-labelledby="titulo-destaques">
             <header class="secao-cabecalho">
                 <span class="secao-subtitulo">Nossas Especialidades</span>
-                <h2 class="secao-titulo" id="titulo-destaques">Caldas que Mais Escorrem Elogios</h2>
+                <h2 class="secao-titulo" id="titulo-destaques">Sobremesas em Destaque no Cardápio</h2>
                 <div class="secao-divisor" aria-hidden="true"></div>
             </header>
 
@@ -98,12 +107,12 @@
                         </svg>
                     </header>
                     <figure class="card-imagem-area">
-                        <span role="img" th:text="${destaque.emoji}" aria-label="Sobremesa em Destaque">🍌</span>
+                        <span role="img" th:text="${destaque.emoji == '🍌' ? '🍰' : destaque.emoji}" aria-label="Sobremesa em Destaque">🍰</span>
                     </figure>
                     <div class="card-corpo">
                         <div class="card-info">
                             <h3 th:text="${destaque.nome}">Banoffee Suprema com Toffee</h3>
-                            <p th:text="${destaque.descricao}">Camadas de banana fresca com calda toffee dourada fervida no ponto de brilho espelhado.</p>
+                            <p th:text="${destaque.descricao}">Camadas crocantes com doce de leite artesanal e cobertura especial de toffee dourado.</p>
                         </div>
                         <footer class="card-rodape">
                             <span class="preco-tag" th:text="'R$ ' + ${destaque.precoFormatado}">R$ 16,50</span>
@@ -129,21 +138,21 @@
 
             <div class="grid-diferenciais">
                 <article class="item-diferencial">
-                    <div class="diferencial-icone" role="img" aria-label="Efeito de Brilho">✨</div>
-                    <h3>Brilho e Viscosidade</h3>
-                    <p>Preparo especial para manter a consistência e o reflexo reluzente mesmo após servir.</p>
+                    <div class="diferencial-icone" role="img" aria-label="Confeitaria">🥧</div>
+                    <h3>Receitas de Confeitaria</h3>
+                    <p>Preparo cuidadoso para garantir textura equilibrada e apresentação impecável ao servir.</p>
                 </article>
 
                 <article class="item-diferencial">
-                    <div class="diferencial-icone" role="img" aria-label="Ingredientes Nobres">🍌</div>
+                    <div class="diferencial-icone" role="img" aria-label="Ingredientes Nobres">🍫</div>
                     <h3>Ingredientes 100% Nobres</h3>
-                    <p>Bananas selecionadas, açúcar orgânico, baunilha em fava e doce de leite artesanal.</p>
+                    <p>Frutas selecionadas, cacau nobre, açúcar orgânico, baunilha natural e doce de leite artesanal.</p>
                 </article>
 
                 <article class="item-diferencial">
                     <div class="diferencial-icone" role="img" aria-label="Sem Conservantes">🌿</div>
                     <h3>Artesanal & Puro</h3>
-                    <p>Sem corantes artificiais e sem conservantes químicos em todas as nossas caldas.</p>
+                    <p>Sem corantes artificiais e sem conservantes químicos em todas as nossas sobremesas.</p>
                 </article>
             </div>
         </section>
@@ -158,7 +167,7 @@
         <div class="footer-conteudo">
             <div class="footer-grid">
                 <section class="footer-coluna">
-                    <h3>🍌 Banana Food</h3>
+                    <h3>🍰 Banana Food</h3>
                     <p>
                         Sobremesas artesanais com caldas nobres, ingredientes selecionados e a melhor experiência para adoçar o seu dia.
                     </p>

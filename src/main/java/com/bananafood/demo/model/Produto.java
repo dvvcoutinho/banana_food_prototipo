@@ -35,7 +35,7 @@ public class Produto {
     private Double preco;
 
     @Column(length = 10)
-    private String emoji = "🍌";
+    private String emoji = "🍰";
 
     @Size(max = 500, message = "A descrição pode ter no máximo 500 caracteres")
     @Column(length = 500)
@@ -69,7 +69,7 @@ public class Produto {
     private List<Tag> tags = new ArrayList<>();
 
     public Produto() {
-        this.emoji = "🍌";
+        this.emoji = "🍰";
     }
 
     public Produto(Long id, String nome, String categoria, Double preco, String emoji, String descricao, String calda, boolean destaque) {
@@ -77,7 +77,7 @@ public class Produto {
         this.nome = nome;
         this.categoria = categoria;
         this.preco = preco;
-        this.emoji = emoji != null && !emoji.trim().isEmpty() ? emoji : "🍌";
+        this.emoji = emoji != null && !emoji.trim().isEmpty() ? emoji : "🍰";
         this.descricao = descricao;
         this.calda = calda;
         this.destaque = destaque;

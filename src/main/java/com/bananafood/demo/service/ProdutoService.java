@@ -115,12 +115,13 @@ public class ProdutoService {
     }
 
     private String definirEmojiPadrao(String categoria) {
-        if (categoria == null) return "🍌";
+        if (categoria == null) return "🍰";
         return switch (categoria.toLowerCase()) {
             case "bolos" -> "🎂";
             case "sobremesas" -> "🥞";
             case "bebidas" -> "🥤";
-            default -> "🍌";
+            case "doces" -> "🍮";
+            default -> "🍰";
         };
     }
 }

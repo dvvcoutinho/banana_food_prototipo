@@ -4,8 +4,8 @@ const PRODUTOS_CATALOGO = [
         nome: "Banoffee Suprema com Calda de Toffee Dourado",
         categoria: "doces",
         preco: 16.50,
-        emoji: "🍌",
-        descricao: "Camadas crocantes de biscoito, banana fresca selecionada, doce de leite artesanal e calda toffee escorrendo.",
+        emoji: "🥧",
+        descricao: "Camadas crocantes de biscoito, frutas frescas selecionadas, doce de leite artesanal e cobertura de toffee dourado.",
         calda: "Toffee Dourado"
     },
     {
@@ -14,7 +14,7 @@ const PRODUTOS_CATALOGO = [
         categoria: "bolos",
         preco: 26.90,
         emoji: "🎂",
-        descricao: "Massa fofinha com especiarias e cobertura vulcânica de caramelo fervente e bananas flambadas.",
+        descricao: "Massa fofinha com especiarias, cobertura cremosa de caramelo artesanal e toque de canela.",
         calda: "Caramelo Quente"
     },
     {
@@ -23,7 +23,7 @@ const PRODUTOS_CATALOGO = [
         categoria: "sobremesas",
         preco: 19.50,
         emoji: "🥞",
-        descricao: "Torre de panquecas fofas com fatias de banana e cascata de mel silvestre puro com brilho.",
+        descricao: "Torre de panquecas fofas com fatias de fruta fresca e cobertura de mel silvestre puro.",
         calda: "Mel Nobre"
     },
     {
@@ -32,7 +32,7 @@ const PRODUTOS_CATALOGO = [
         categoria: "sobremesas",
         preco: 24.90,
         emoji: "🍨",
-        descricao: "Banana in natura com três bolas de sorvete, chantilly, cereja e caldas escorrendo pelas bordas.",
+        descricao: "Três bolas de sorvete artesanal, chantilly, cereja e cobertura especial de chocolate nobre e caramelo.",
         calda: "Duo Chocolate & Caramelo"
     },
     {
@@ -100,7 +100,7 @@ function adicionarAoCarrinho(id, nome, preco, emoji) {
     }
 
     salvarCarrinho(carrinho);
-    mostrarToast(`"${nome}" adicionado ao pedido!`, 'sucesso', '🍌');
+    mostrarToast(`"${nome}" adicionado ao pedido!`, 'sucesso', '🍰');
 }
 
 function alterarQuantidadeItem(id, delta) {
@@ -174,9 +174,10 @@ function renderizarPaginaCarrinho() {
         const itemTotal = item.preco * item.quantidade;
         subtotal += itemTotal;
 
+        const iconeItem = (!item.emoji || item.emoji === '🍌') ? '🍰' : item.emoji;
         htmlItens += `
       <article class="item-pedido-card">
-        <div class="item-visual" aria-hidden="true">${item.emoji}</div>
+        <div class="item-visual" aria-hidden="true">${iconeItem}</div>
         <div class="item-detalhes">
           <h3>${item.nome}</h3>
           <span class="item-preco-unitario">R$ ${item.preco.toFixed(2).replace('.', ',')} un.</span>
@@ -338,22 +339,130 @@ function alternarAbasAuth(abaDesejada) {
     }
 }
 
-function processarLogin(event) {
-    event.preventDefault();
-    const email = document.getElementById('login-email').value;
-    mostrarToast(`Bem-vindo(a) ao Banana Food! Login realizado para: ${email}`, 'sucesso', '🍌');
+function obterCookie(nome) {
+    const cookies = document.cookie ? document.cookie.split('; ') : [];
+    for (const c of cookies) {
+        const [chave, ...resto] = c.split('=');
+        if (chave === nome) {
+            return resto.join('=');
+        }
+    }
+    return null;
 }
 
-function processarCadastro(event) {
-    event.preventDefault();
-    const nome = document.getElementById('cad-nome').value;
-    mostrarToast(`Conta criada para ${nome} com sucesso!`, 'sucesso', '🎉');
-    setTimeout(() => {
-        alternarAbasAuth('login');
-    }, 1500);
+function sincronizarEstadoAuthNavegador() {
+    const cookieNome = obterCookie('bf_usuario_nome');
+    const cookieConvidado = obterCookie('bf_modo_convidado');
+
+    if (cookieNome) {
+        try {
+            const nomeDecodificado = decodeURIComponent(cookieNome.replace(/\+/g, ' '));
+            localStorage.setItem('banana_food_usuario', JSON.stringify({
+                nome: nomeDecodificado,
+                logado: true,
+                sincronizadoEm: new Date().toISOString()
+            }));
+            localStorage.removeItem('banana_food_convidado');
+        } catch (e) {
+            localStorage.removeItem('banana_food_usuario');
+        }
+    } else if (cookieConvidado === 'true') {
+        localStorage.setItem('banana_food_convidado', 'true');
+        localStorage.removeItem('banana_food_usuario');
+    } else {
+        localStorage.removeItem('banana_food_usuario');
+    }
 }
 
-function mostrarToast(mensagem, tipo = 'sucesso', icone = '🍌') {
+function limparCacheAuthNavegador() {
+    localStorage.removeItem('banana_food_usuario');
+    localStorage.removeItem('banana_food_convidado');
+}
+
+function ativarModoConvidadoNoNavegador() {
+    document.cookie = 'bf_modo_convidado=true; path=/; max-age=604800; SameSite=Lax';
+    localStorage.setItem('banana_food_convidado', 'true');
+    localStorage.removeItem('banana_food_usuario');
+
+    const banner = document.getElementById('banner-aviso-auth-convidado');
+    if (banner) {
+        banner.remove();
+    }
+
+    const linksConta = document.querySelectorAll('a[href="/login-cadastro"]');
+    linksConta.forEach(link => {
+        if (link.closest('.menu-lista')) {
+            link.innerHTML = '<span>👋 Convidado (Entrar)</span>';
+        }
+    });
+
+    mostrarToast('Você está navegando como Convidado! Faça login quando quiser.', 'sucesso', '👋');
+}
+
+function exibirBannerLoginOuConvidadoSeNecessario() {
+    const cookieNome = obterCookie('bf_usuario_nome');
+    const cookieConvidado = obterCookie('bf_modo_convidado');
+    const cacheConvidado = localStorage.getItem('banana_food_convidado');
+
+    if (cookieNome || cookieConvidado === 'true' || cacheConvidado === 'true') {
+        return;
+    }
+
+    const caminho = window.location.pathname;
+    if (caminho.includes('/login') || caminho.includes('/cadastro')) {
+        return;
+    }
+
+    if (document.getElementById('banner-aviso-auth-convidado')) {
+        return;
+    }
+
+    const banner = document.createElement('aside');
+    banner.id = 'banner-aviso-auth-convidado';
+    banner.setAttribute('aria-label', 'Aviso de Login ou Modo Convidado');
+    banner.style.cssText = [
+        'position: fixed',
+        'bottom: 20px',
+        'left: 50%',
+        'transform: translateX(-50%)',
+        'z-index: 9998',
+        'width: min(92vw, 680px)',
+        'background: #fffdf8',
+        'border: 2px solid #ca441f',
+        'border-radius: 16px',
+        'padding: 16px 20px',
+        'box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22)',
+        'display: flex',
+        'flex-wrap: wrap',
+        'align-items: center',
+        'justify-content: space-between',
+        'gap: 14px'
+    ].join(';');
+
+    banner.innerHTML = `
+      <div style="flex: 1 1 280px; display: flex; align-items: flex-start; gap: 12px;">
+        <span style="font-size: 1.8rem; line-height: 1;">🔐</span>
+        <div>
+          <strong style="display: block; color: #3d1e10; font-size: 0.98rem;">Faça login ou continue como convidado</strong>
+          <span style="color: #6e5243; font-size: 0.85rem; line-height: 1.35; display: block; margin-top: 2px;">
+            Entre na sua conta para salvar sua sessão no navegador, ou continue explorando como convidado.
+          </span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <a href="/login-cadastro" class="btn btn-primary btn-sm" style="text-decoration: none; white-space: nowrap;">
+          🔑 Entrar / Criar Conta
+        </a>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="ativarModoConvidadoNoNavegador()" style="white-space: nowrap; cursor: pointer;">
+          👋 Continuar como Convidado
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(banner);
+}
+
+function mostrarToast(mensagem, tipo = 'sucesso', icone = '🍰') {
     let container = document.getElementById('toast-container');
     if (!container) {
         container = document.createElement('div');
@@ -445,9 +554,34 @@ document.addEventListener('DOMContentLoaded', () => {
         renderizarPaginaCarrinho();
     }
 
+    sincronizarEstadoAuthNavegador();
+    exibirBannerLoginOuConvidadoSeNecessario();
+
     const formLogin = document.getElementById('form-login');
     if (formLogin) {
-        formLogin.addEventListener('submit', processarLogin);
+        const inputEmailLogin = document.getElementById('login-email');
+        const ultimoEmailSalvo = localStorage.getItem('banana_food_ultimo_email');
+        if (inputEmailLogin && !inputEmailLogin.value && ultimoEmailSalvo) {
+            inputEmailLogin.value = ultimoEmailSalvo;
+        }
+        formLogin.addEventListener('submit', () => {
+            const lembrar = document.getElementById('lembrar-login');
+            if (inputEmailLogin && lembrar && lembrar.checked) {
+                localStorage.setItem('banana_food_ultimo_email', inputEmailLogin.value.trim());
+            } else {
+                localStorage.removeItem('banana_food_ultimo_email');
+            }
+        });
+    }
+
+    const formCadastro = document.getElementById('form-cadastro');
+    if (formCadastro) {
+        formCadastro.addEventListener('submit', () => {
+            const inputEmailCad = document.getElementById('cad-email');
+            if (inputEmailCad && inputEmailCad.value) {
+                localStorage.setItem('banana_food_ultimo_email', inputEmailCad.value.trim());
+            }
+        });
     }
 
     const urlParams = new URLSearchParams(window.location.search);
