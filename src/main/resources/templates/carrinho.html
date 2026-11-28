@@ -73,6 +73,29 @@
       <div class="secao-divisor" aria-hidden="true"></div>
     </header>
 
+    <section th:if="${usuarioLogado == null}" class="painel-incentivo-conta" aria-label="Incentivo de Login no Carrinho">
+      <header class="painel-incentivo-topo">
+        <span>🔐 Identifique-se para uma experiência completa</span>
+        <span class="painel-incentivo-badge" th:text="${modoConvidado} ? '👋 Modo Convidado' : '👤 Visitante'">👤 Visitante</span>
+      </header>
+      <div class="painel-incentivo-corpo">
+        <div class="painel-incentivo-principal">
+          <div class="painel-incentivo-texto">
+            <h2>Já tem conta ou quer se cadastrar antes de finalizar?</h2>
+            <p>Cadastre-se e entre automaticamente na sua conta para salvar sua sessão no navegador, ou continue seu pedido como convidado.</p>
+          </div>
+          <div class="painel-incentivo-acoes">
+            <a th:href="@{/login-cadastro(aba='cadastro')}" href="/login-cadastro?aba=cadastro" class="btn btn-primary btn-sm">
+              ✨ Criar Conta e Entrar
+            </a>
+            <a th:href="@{/login-cadastro(aba='login')}" href="/login-cadastro?aba=login" class="btn btn-secondary btn-sm">
+              🔑 Fazer Login
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="carrinho-layout">
 
       <section class="itens-carrinho-secao" aria-label="Itens no Carrinho">

@@ -92,6 +92,74 @@
             </figure>
         </section>
 
+        <section class="painel-incentivo-conta" aria-label="Painel de Acesso e Cadastro do Cliente">
+            <div th:if="${usuarioLogado == null}">
+                <header class="painel-incentivo-topo">
+                    <span>🎁 Clube Banana Food — Vantagens Exclusivas para Clientes</span>
+                    <span class="painel-incentivo-badge" th:text="${modoConvidado} ? '👋 Modo Convidado Ativo' : '🔐 Acesso Rápido'">🔐 Acesso Rápido</span>
+                </header>
+                <div class="painel-incentivo-corpo">
+                    <div class="painel-incentivo-principal">
+                        <div class="painel-incentivo-texto">
+                            <h2>Cadastre sua conta ou faça login para aproveitar benefícios exclusivos!</h2>
+                            <p>Ao criar sua conta, você já entra automaticamente logado, mantém sua sessão salva nos cookies do navegador e garante descontos especiais nos seus pedidos.</p>
+                        </div>
+                        <div class="painel-incentivo-acoes">
+                            <a th:href="@{/login-cadastro(aba='cadastro')}" href="/login-cadastro?aba=cadastro" class="btn btn-primary btn-lg">
+                                ✨ Criar Conta Grátis ➔
+                            </a>
+                            <a th:href="@{/login-cadastro(aba='login')}" href="/login-cadastro?aba=login" class="btn btn-secondary btn-lg">
+                                🔑 Fazer Login
+                            </a>
+                            <a th:if="${!modoConvidado}" th:href="@{/continuar-convidado}" href="/continuar-convidado" class="btn-convidado-painel">
+                                👋 Continuar como Convidado
+                            </a>
+                        </div>
+                    </div>
+                    <div class="painel-incentivo-beneficios">
+                        <div class="beneficio-item">
+                            <span class="beneficio-icone">🎟️</span>
+                            <div>
+                                <strong>Cupom 15% OFF: DOCE15</strong>
+                                <span>Desconto especial para clientes no carrinho</span>
+                            </div>
+                        </div>
+                        <div class="beneficio-item">
+                            <span class="beneficio-icone">🍪</span>
+                            <div>
+                                <strong>Login Automático & Cookies</strong>
+                                <span>Cadastrou, entrou na hora sem precisar relogar</span>
+                            </div>
+                        </div>
+                        <div class="beneficio-item">
+                            <span class="beneficio-icone">⚡</span>
+                            <div>
+                                <strong>Pedidos com Praticidade</strong>
+                                <span>Salve suas preferências de caldas e sobremesas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${usuarioLogado != null}" class="painel-logado-resumo">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 1.8rem;">✅</span>
+                    <div>
+                        <strong style="font-size: 1.05rem; color: var(--color-text-dark);" th:text="'Bem-vindo(a), ' + ${usuarioLogado.nome} + '! Sua conta está conectada.'">Bem-vindo(a)!</strong>
+                        <p style="margin: 2px 0 0 0; font-size: 0.88rem; color: var(--color-text-muted);">
+                            Use o cupom <strong>DOCE15</strong> no carrinho para garantir 15% de desconto no seu pedido.
+                        </p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a th:href="@{/menu}" href="/menu" class="btn btn-primary btn-sm">📜 Ver Cardápio</a>
+                    <a th:href="@{/carrinho}" href="/carrinho" class="btn btn-secondary btn-sm">🛒 Meu Carrinho</a>
+                    <a th:href="@{/login-cadastro}" href="/login-cadastro" class="btn btn-secondary btn-sm">👤 Minha Conta</a>
+                </div>
+            </div>
+        </section>
+
         <section class="secao-destaques" aria-labelledby="titulo-destaques">
             <header class="secao-cabecalho">
                 <span class="secao-subtitulo">Nossas Especialidades</span>

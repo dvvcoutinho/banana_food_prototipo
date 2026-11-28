@@ -89,12 +89,49 @@
       <p style="text-align: center; margin-top: 10px; color: var(--color-text-muted);">
         Total de sobremesas disponíveis: <strong th:text="${totalProdutos}">8</strong> itens artesanais
       </p>
-      <div th:if="${usuarioLogado == null}" style="text-align: center; margin-top: 15px;">
-        <a th:href="@{/login-cadastro(aba='cadastro')}" href="/login-cadastro?aba=cadastro" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
-          <span>👤</span> Crie sua Conta ou Faça Login para Aproveitar Benefícios Exclusivos
-        </a>
-      </div>
     </header>
+
+    <section class="painel-incentivo-conta" aria-label="Painel de Acesso e Cadastro do Cliente">
+      <div th:if="${usuarioLogado == null}">
+        <header class="painel-incentivo-topo">
+          <span>🎁 Clube Banana Food — Cadastre-se ou Entre na sua Conta</span>
+          <span class="painel-incentivo-badge" th:text="${modoConvidado} ? '👋 Navegando como Convidado' : '🔐 Conta de Cliente'">🔐 Conta de Cliente</span>
+        </header>
+        <div class="painel-incentivo-corpo">
+          <div class="painel-incentivo-principal">
+            <div class="painel-incentivo-texto">
+              <h2>Crie sua conta em segundos ou faça login!</h2>
+              <p>Clientes cadastrados entram automaticamente após o cadastro, mantêm a sessão salva no navegador e podem usar o cupom <strong>DOCE15</strong> (15% OFF).</p>
+            </div>
+            <div class="painel-incentivo-acoes">
+              <a th:href="@{/login-cadastro(aba='cadastro')}" href="/login-cadastro?aba=cadastro" class="btn btn-primary btn-sm">
+                ✨ Cadastrar Usuário ➔
+              </a>
+              <a th:href="@{/login-cadastro(aba='login')}" href="/login-cadastro?aba=login" class="btn btn-secondary btn-sm">
+                🔑 Fazer Login
+              </a>
+              <a th:if="${!modoConvidado}" th:href="@{/continuar-convidado}" href="/continuar-convidado" class="btn-convidado-painel">
+                👋 Continuar como Convidado
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${usuarioLogado != null}" class="painel-logado-resumo">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 1.6rem;">👤</span>
+          <div>
+            <strong th:text="'Conectado(a) como ' + ${usuarioLogado.nome}">Conectado(a)</strong>
+            <span style="display: block; font-size: 0.85rem; color: var(--color-text-muted);">Cupom exclusivo ativo: <strong>DOCE15</strong> (15% OFF no carrinho)</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a th:href="@{/carrinho}" href="/carrinho" class="btn btn-primary btn-sm">🛒 Ver Carrinho</a>
+          <a th:href="@{/logout}" href="/logout" class="btn btn-secondary btn-sm">🚪 Sair</a>
+        </div>
+      </div>
+    </section>
 
     <section class="menu-controles" aria-label="Filtros do Cardápio">
       <form th:action="@{/menu}" method="get" class="busca-container">
